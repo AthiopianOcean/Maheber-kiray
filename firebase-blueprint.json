@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["farmer", "owner", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "bankName": { "type": "string" },
+        "bankAccount": { "type": "string" },
+        "bankAccountHolder": { "type": "string" }
+      },
+      "required": ["name", "phone", "role", "createdAt"]
+    },
+    "Machinery": {
+      "title": "Machinery",
+      "description": "Available machinery for rent",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "type": { "type": "string" },
+        "price": { "type": "number" },
+        "location": { "type": "string" },
+        "availableDates": { "type": "array", "items": { "type": "string" } },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["ownerId", "type", "price", "location"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Machinery rental transactions",
+      "type": "object",
+      "properties": {
+        "machineryId": { "type": "string" },
+        "farmerId": { "type": "string" },
+        "farmerName": { "type": "string" },
+        "farmerPhone": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" },
+        "farmerConfirmed": { "type": "boolean" },
+        "ownerConfirmed": { "type": "boolean" },
+        "price": { "type": "number" },
+        "createdAt": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "machinery/{machineId}": {
+      "schema": "Machinery",
+      "description": "Machinery listings"
+    },
+    "bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Bookings and payments"
+    },
+    "job_applications/{appId}": {
+      "schema": { "type": "object" },
+      "description": "Job applications"
+    },
+    "hiring_jobs/{jobId}": {
+      "schema": { "type": "object" },
+      "description": "Farmer hiring requests"
+    }
+  }
+}

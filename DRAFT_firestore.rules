@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -------------------------------------------------------------------------
+    // GLOBALS / HELPERS
+    // -------------------------------------------------------------------------
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email == 'tsadkanemaryam1@gmail.com'; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // Safety net
+    match /{document=**} { allow read, write: if false; }
+
+    // -------------------------------------------------------------------------
+    // USERS COLLECTION
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+               data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 20 &&
+               data.role in ['farmer', 'owner', 'admin'] &&
+               data.createdAt is string;
+      }
+      
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(incoming()) && (
+        // Action: Update Profile
+        (incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'bankName', 'bankAccount', 'bankAccountHolder'])) ||
+        // Action: Admin Role Change
+        (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role']))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // MACHINERY COLLECTION
+    // -------------------------------------------------------------------------
+    match /machinery/{machineId} {
+      function isValidMachine(data) {
+        return data.ownerId is string && data.ownerId.size() > 0 &&
+               data.type in ['tractor', 'drone', 'harvester', 'other'] &&
+               data.price is number && data.price >= 0 &&
+               data.location is string;
+      }
+      
+      allow read: if true; // Public for marketplace
+      allow create: if isSignedIn() && isOwner(incoming().ownerId) && isValidMachine(incoming());
+      allow update: if (isAdmin() || (isSignedIn() && isOwner(existing().ownerId))) && (
+        // Allow updates to price, location, description, rating etc.
+        isValidMachine(incoming())
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isOwner(existing().ownerId));
+    }
+
+    // -------------------------------------------------------------------------
+    // BOOKINGS COLLECTION
+    // -------------------------------------------------------------------------
+    match /bookings/{bookingId} {
+      function isValidBooking(data) {
+        return data.machineryId is string &&
+               data.farmerId is string &&
+               data.ownerId is string &&
+               data.status in ['requested', 'awaiting_payment', 'payment_submitted', 'confirmed', 'in_progress', 'completed'];
+      }
+      
+      allow get: if isSignedIn() && (request.auth.uid == existing().farmerId || request.auth.uid == existing().ownerId || isAdmin());
+      allow list: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.ownerId == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn() && isOwner(incoming().farmerId) && isValidBooking(incoming());
+      
+      allow update: if (isSignedIn() && (request.auth.uid == existing().farmerId || request.auth.uid == existing().ownerId || isAdmin())) && (
+        isValidBooking(incoming()) && (
+          // Admin approving or confirming payment
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasAny(['status'])) ||
+          // Farmer submitting payment or confirming completion
+          (request.auth.uid == existing().farmerId && incoming().diff(existing()).affectedKeys().hasAny(['status', 'farmerConfirmed', 'farmerBankName', 'farmerBankAccount', 'farmerBankAccountHolder'])) ||
+          // Owner confirming completion
+          (request.auth.uid == existing().ownerId && incoming().diff(existing()).affectedKeys().hasAny(['ownerConfirmed', 'status']))
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // JOB APPLICATIONS & HIRING JOBS
+    // -------------------------------------------------------------------------
+    match /job_applications/{appId} {
+      allow create: if true; // Public applications
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /hiring_jobs/{jobId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow delete: if isAdmin() || (isSignedIn() && isOwner(existing().farmerId));
+    }
+  }
+}

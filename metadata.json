@@ -1,0 +1,10 @@
+{
+  "name": "ማህበር ኪራይ - Mahber Kiray",
+  "description": "የእርሻ ማሽኖች ኪራይ መድረክ - Digital Marketplace for Agriculture Machinery in Ethiopia",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

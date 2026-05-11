@@ -1,0 +1,16 @@
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCiwTnzVD1jDjBvgUbkPEED9FzTpsn-mwM",
+  authDomain: "mahber-kiray.firebaseapp.com",
+  projectId: "mahber-kiray",
+  storageBucket: "mahber-kiray.firebasestorage.app",
+  messagingSenderId: "189162089408",
+  appId: "1:189162089408:web:21fe55f64b515c94c8f625",
+  measurementId: "G-1KFJ3BKX4H"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
