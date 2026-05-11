@@ -45,37 +45,6 @@ npm start
 - **Start Command**: `npm start`
 - **Port**: The server automatically uses `process.env.PORT` as required by cloud platforms.
 
-## 🚀 How to Launch on GitHub & Render
-
-Since you are using the web browser (no terminal), follow these exact steps:
-
-### Part 1: GitHub (Hosting your code)
-1. **Download the Project**: In AI Studio, go to the top right menu and select **Export > Download as ZIP**.
-2. **Extract the ZIP**: Unzip the folder on your computer.
-3. **Create a GitHub Repo**:
-   - Go to [GitHub](https://github.com/new).
-   - Name your repository (e.g., `mahber-kiray`).
-   - Click "Create repository".
-4. **Upload the Files**:
-   - On the new repo page, click the link that says **"uploading an existing file"**.
-   - **Important**: Open your unzipped project folder on your computer. Select **EVERYTHING** inside it (all files and folders like `src`, `public`, `package.json`, etc.) and drag them directly into the GitHub upload area.
-   - Wait for it to finish and click **"Commit changes"**.
-
-### Part 2: Render (Launching the live site)
-1. **Sign up/Login** at [Render.com](https://render.com).
-2. **Create a New Web Service**:
-   - Click "New" > "Web Service".
-   - Connect your GitHub account and select the `mahber-kiray` repository you just created.
-3. **Configure Settings**:
-   - **Runtime**: `Node`
-   - **Build Command**: `npm run build`
-   - **Start Command**: `npm start`
-4. **Deploy**:
-   - Click "Create Web Service". 
-   - Render will build your app and give you a link (e.g., `mahber-kiray.onrender.com`).
-
----
-
 ## 📁 Project Structure
 
 - `src/`: Contains all the TypeScript source code.
